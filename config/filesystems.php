@@ -14,6 +14,7 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    'homepage_spotlights_disk' => env('HOMEPAGE_SPOTLIGHTS_DISK', 'public'),
 
     /*
     |--------------------------------------------------------------------------
