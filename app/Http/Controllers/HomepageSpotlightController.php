@@ -76,6 +76,80 @@ class HomepageSpotlightController extends Controller
         return redirect()->route('admin.homepage-spotlights.index')->with('success', 'Research spotlight saved.');
     }
 
+    public function updateAttachments(
+    Request $request,
+    HomepageSpotlight $spotlight
+) {
+    $request->validate([
+        'flyer' => [
+            'nullable',
+            'required_without:article',
+            'file',
+            'mimes:jpg,jpeg,png,webp',
+            'max:8192',
+        ],
+        'article' => [
+            'nullable',
+            'required_without:flyer',
+            'file',
+            'mimes:pdf',
+            'max:20480',
+        ],
+    ]);
+
+    $disk = $this->disk();
+    $storage = Storage::disk($disk);
+    $newPaths = [];
+
+    try {
+        foreach ([
+            'flyer' => 'flyers',
+            'article' => 'articles',
+        ] as $field => $folder) {
+
+            if (!$request->hasFile($field)) {
+                continue;
+            }
+
+            $path = $request->file($field)->store(
+                "homepage-spotlights/{$folder}",
+                $disk
+            );
+
+            if (!$path) {
+                throw new \RuntimeException(
+                    "Failed to upload {$field}."
+                );
+            }
+
+            $newPaths[$field . '_path'] = $path;
+        }
+
+        foreach ($newPaths as $path) {
+            if (!$storage->exists($path)) {
+                throw new \RuntimeException(
+                    'Uploaded file could not be verified.'
+                );
+            }
+        }
+
+        $spotlight->update($newPaths);
+
+    } catch (\Throwable $e) {
+
+        foreach ($newPaths as $path) {
+            $storage->delete($path);
+        }
+
+        throw $e;
+    }
+
+    return back()->with(
+        'success',
+        'Research Spotlight attachments updated successfully.'
+    );
+}
+
     public function feature(HomepageSpotlight $spotlight)
     {
         DB::transaction(function () use ($spotlight) {

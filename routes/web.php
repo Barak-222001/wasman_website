@@ -169,6 +169,8 @@ Route::get(
     // HOME PAGE RESEARCH SPOTLIGHT PUBLISHING (separate from Research Spotlight applications)
     Route::get('/admin/homepage-spotlights', [HomepageSpotlightController::class, 'index'])->name('admin.homepage-spotlights.index');
     Route::post('/admin/homepage-spotlights', [HomepageSpotlightController::class, 'store'])->name('admin.homepage-spotlights.store');
+    Route::patch('/admin/homepage-spotlights/{spotlight}/attachments', [HomepageSpotlightController::class, 'updateAttachments'])
+    ->name('admin.homepage-spotlights.attachments');
     Route::patch('/admin/homepage-spotlights/{spotlight}/feature', [HomepageSpotlightController::class, 'feature'])->name('admin.homepage-spotlights.feature');
     Route::delete('/admin/homepage-spotlights/{spotlight}', [HomepageSpotlightController::class, 'destroy'])->name('admin.homepage-spotlights.destroy');
 
