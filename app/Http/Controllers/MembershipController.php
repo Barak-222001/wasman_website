@@ -11,6 +11,9 @@ class MembershipController extends Controller
 {
     public function store(Request $request)
     {
+	return response()->json([
+    		'message' => 'Membership applications are temporarily suspended for maintenance.',
+	], 503);
         $validated = $request->validate([
             'full_name' => 'required|string|max:255',
             'date_of_birth' => 'required|date|before:today',
