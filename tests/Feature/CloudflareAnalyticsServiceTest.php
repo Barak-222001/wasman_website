@@ -136,4 +136,136 @@ class CloudflareAnalyticsServiceTest extends TestCase
         $this->assertFalse($result['available']);
         Http::assertNothingSent();
     }
+
+
+    public function test_seven_day_traffic_trends(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'data' => [
+                    'viewer' => [
+                        'accounts' => [
+                            [
+                                'daily' => [
+                                    [
+                                        'count' => 12,
+                                        'sum' => ['visits' => 3],
+                                        'dimensions' => [
+                                            'date' => now('UTC')
+                                                ->toDateString(),
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->trends(7);
+
+        $this->assertTrue($result['available']);
+        $this->assertSame(7, $result['period_days']);
+        $this->assertCount(7, $result['series']);
+
+        $this->assertSame(3, $result['total_visits']);
+        $this->assertSame(12, $result['total_page_views']);
+
+        $this->assertSame(
+            now('UTC')->toDateString(),
+            $result['series'][6]['date']
+        );
+
+        Http::assertSent(function ($request) {
+            $query = $request['query'] ?? '';
+
+            return str_contains(
+                $query,
+                'rumPageloadEventsAdaptiveGroups'
+            ) && str_contains(
+                $query,
+                'date_ASC'
+            );
+        });
+    }
+
+    public function test_thirty_day_traffic_trends(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'data' => [
+                    'viewer' => [
+                        'accounts' => [
+                            ['daily' => []],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->trends(30);
+
+        $this->assertTrue($result['available']);
+        $this->assertSame(30, $result['period_days']);
+        $this->assertCount(30, $result['series']);
+
+        $this->assertSame(0, $result['total_visits']);
+        $this->assertSame(0, $result['total_page_views']);
+    }
+
+    public function test_invalid_reporting_period_is_rejected(): void
+    {
+        Http::fake();
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->trends(365);
+
+        $this->assertFalse($result['available']);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_trends_are_cached(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'data' => [
+                    'viewer' => [
+                        'accounts' => [
+                            ['daily' => []],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $service = app(CloudflareAnalyticsService::class);
+
+        $first = $service->trends(7);
+        $second = $service->trends(7);
+
+        $this->assertSame($first, $second);
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_trends_handle_graphql_errors(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'errors' => [
+                    ['message' => 'Invalid GraphQL query'],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->trends(7);
+
+        $this->assertFalse($result['available']);
+    }
+
 }
