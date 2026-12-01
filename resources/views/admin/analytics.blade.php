@@ -59,12 +59,40 @@
 @section('content')
 <div class="analytics-page">
 
-    {{-- LIVE WEBSITE TRAFFIC --}}
+
+    {{-- ANALYTICS REPORTING PERIOD --}}
     <div class="analytics-panel">
         <h2>
-            <i class="fa-solid fa-chart-column"></i>
-            Website Traffic — Last 24 Hours
+            <i class="fa-solid fa-calendar-days"></i>
+            Reporting Period
         </h2>
+
+        <div class="analytics-actions">
+
+            <a href="{{ route('admin.analytics', ['period' => '24h']) }}"
+               class="analytics-button"
+               style="{{ $period === '24h' ? 'background:#20C56B;color:#ffffff;' : '' }}">
+                Last 24 Hours
+            </a>
+
+            <a href="{{ route('admin.analytics', ['period' => '7d']) }}"
+               class="analytics-button"
+               style="{{ $period === '7d' ? 'background:#20C56B;color:#ffffff;' : '' }}">
+                Last 7 Days
+            </a>
+
+            <a href="{{ route('admin.analytics', ['period' => '30d']) }}"
+               class="analytics-button"
+               style="{{ $period === '30d' ? 'background:#20C56B;color:#ffffff;' : '' }}">
+                Last 30 Days
+            </a>
+
+        </div>
+    </div>
+
+
+   Website Traffic —
+{{ $period === '24h' ? 'Last 24 Hours' : ($period === '7d' ? 'Last 7 Days' : 'Last 30 Days') }}
 
         @if($analytics['available'] ?? false)
 
@@ -101,11 +129,9 @@
 
             </div>
 
-            <p class="analytics-note">
-                Source: Cloudflare Web Analytics.
-                Statistics are cached for five minutes.
-                Reporting period: last 24 hours (UTC).
-            </p>
+            Reporting period:
+{{ $period === '24h' ? 'rolling 24 hours' : ($period === '7d' ? '7 calendar days' : '30 calendar days') }}
+(UTC).
 
         @else
 
@@ -123,6 +149,88 @@
 
         @endif
     </div>
+
+
+    {{-- DAILY TRAFFIC TREND --}}
+    @if(
+        $period !== '24h' &&
+        is_array($trends ?? null) &&
+        ($trends['available'] ?? false)
+    )
+        <div class="analytics-panel">
+            <h2>
+                <i class="fa-solid fa-chart-line"></i>
+                Daily Website Traffic
+            </h2>
+
+            <p class="analytics-note">
+                Daily visits and page views, UTC.
+            </p>
+
+            <div style="position:relative; height:350px;">
+                <canvas id="wasmanTrafficChart"></canvas>
+            </div>
+        </div>
+
+        @push('scripts')
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const canvas = document.getElementById('wasmanTrafficChart');
+
+                if (!canvas || typeof Chart === 'undefined') {
+                    return;
+                }
+
+                const rows = @json($trends['series']);
+
+                new Chart(canvas, {
+                    type: 'line',
+                    data: {
+                        labels: rows.map(row => row.date),
+                        datasets: [
+                            {
+                                label: 'Page Views',
+                                data: rows.map(row => row.page_views),
+                                borderColor: '#203B4B',
+                                backgroundColor: 'rgba(32,59,75,0.12)',
+                                borderWidth: 2,
+                                tension: 0.25
+                            },
+                            {
+                                label: 'Visits',
+                                data: rows.map(row => row.visits),
+                                borderColor: '#20C56B',
+                                backgroundColor: 'rgba(32,197,107,0.12)',
+                                borderWidth: 2,
+                                tension: 0.25
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+        @endpush
+    @endif
+
 
 
     <div class="analytics-heading">

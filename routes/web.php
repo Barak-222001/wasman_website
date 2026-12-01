@@ -124,16 +124,46 @@ Route::post('/intern', [InternController::class, 'store'])
 
 
 Route::middleware(['auth', 'wasman.admin'])->group(function () {
+    // WASMaN Website Analytics Ã¢â‚¬â€ administrators only
+
     // WASMaN Website Analytics â€” administrators only
 
-    // WASMaN Website Analytics — administrators only
-    Route::get('/admin/analytics', function (
-        \App\Services\CloudflareAnalyticsService $analyticsService
-    ) {
-        return view('admin.analytics', [
-            'analytics' => $analyticsService->summary(),
-        ]);
-    })->name('admin.analytics');
+Route::get('/admin/analytics', function (
+    \Illuminate\Http\Request $request,
+    \App\Services\CloudflareAnalyticsService $analyticsService
+) {
+    // Only allow three predefined reporting periods.
+    $period = $request->query('period', '24h');
+
+    if (! is_string($period) ||
+        ! in_array($period, ['24h', '7d', '30d'], true)) {
+        $period = '24h';
+    }
+
+    if ($period === '24h') {
+        $analytics = $analyticsService->summary();
+
+        $trends = null;
+    } else {
+        $days = $period === '7d' ? 7 : 30;
+
+        $trends = $analyticsService->trends($days);
+
+        // Daily visits are summed across the reporting period.
+        $analytics = [
+            'available' => $trends['available'] ?? false,
+            'visits' => $trends['total_visits'] ?? 0,
+            'page_views' => $trends['total_page_views'] ?? 0,
+        ];
+    }
+
+    return view('admin.analytics', [
+        'analytics' => $analytics,
+        'trends' => $trends,
+        'period' => $period,
+    ]);
+})->name('admin.analytics');
+
 
 
 
@@ -193,7 +223,7 @@ Route::get(
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-  
+
     /*
 |--------------------------------------------------------------------------
 | VOLUNTEER ADMIN ROUTES
@@ -346,7 +376,7 @@ Route::patch('/admin/memberships/{membership}/status', [AdminController::class, 
 
 Route::delete('/admin/memberships/{membership}', [AdminController::class, 'destroyMembership'])
     ->name('admin.memberships.destroy');
-    
+
 // research spotlight routes
 
 Route::get('/admin/research-spotlight', [ResearchSpotlightController::class, 'adminIndex'])->name('admin.research-spotlight.index');
@@ -355,7 +385,7 @@ Route::patch('/admin/research-spotlight/{application}/status', [ResearchSpotligh
 Route::get('/admin/research-spotlight/{application}/photo', [ResearchSpotlightController::class, 'photo'])->name('admin.research-spotlight.photo');
 Route::delete('/admin/research-spotlight/{application}', [ResearchSpotlightController::class, 'destroy'])->name('admin.research-spotlight.destroy');
 
-    
+
 
     // ==========================================
     // PUBLICATIONS ADMINISTRATOR ROUTES
