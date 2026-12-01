@@ -59,6 +59,72 @@
 @section('content')
 <div class="analytics-page">
 
+    {{-- LIVE WEBSITE TRAFFIC --}}
+    <div class="analytics-panel">
+        <h2>
+            <i class="fa-solid fa-chart-column"></i>
+            Website Traffic — Last 24 Hours
+        </h2>
+
+        @if($analytics['available'] ?? false)
+
+            <div style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 16px;
+                margin-top: 20px;
+            ">
+
+                <div style="
+                    padding: 24px;
+                    border-radius: 12px;
+                    background: #f0fdf4;
+                    border: 1px solid #bbf7d0;
+                ">
+                    <p>Website Visits</p>
+                    <h2 style="font-size: 36px; color: #166534;">
+                        {{ number_format($analytics['visits']) }}
+                    </h2>
+                </div>
+
+                <div style="
+                    padding: 24px;
+                    border-radius: 12px;
+                    background: #eff6ff;
+                    border: 1px solid #bfdbfe;
+                ">
+                    <p>Page Views</p>
+                    <h2 style="font-size: 36px; color: #1d4ed8;">
+                        {{ number_format($analytics['page_views']) }}
+                    </h2>
+                </div>
+
+            </div>
+
+            <p class="analytics-note">
+                Source: Cloudflare Web Analytics.
+                Statistics are cached for five minutes.
+                Reporting period: last 24 hours (UTC).
+            </p>
+
+        @else
+
+            <p style="
+                margin-top: 16px;
+                padding: 16px;
+                background: #f8fafc;
+                border-radius: 8px;
+                color: #475569;
+            ">
+                <i class="fa-solid fa-circle-info"></i>
+                Live analytics statistics are currently unavailable.
+                Please use the Cloudflare reporting link below.
+            </p>
+
+        @endif
+    </div>
+
+
     <div class="analytics-heading">
         <h1>Website Analytics</h1>
         <p>

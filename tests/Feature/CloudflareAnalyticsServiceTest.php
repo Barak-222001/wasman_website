@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\CloudflareAnalyticsService;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class CloudflareAnalyticsServiceTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Never use the production cache or credentials.
+        config()->set('cache.default', 'array');
+
+        config()->set('services.cloudflare_analytics', [
+            'api_token' => 'fake-test-token',
+            'account_id' => str_repeat('a', 32),
+            'site_tag' => str_repeat('b', 32),
+            'endpoint' => 'https://api.cloudflare.com/client/v4/graphql',
+        ]);
+
+        Cache::forget('wasman:analytics:summary:24h');
+    }
+
+    public function test_it_reads_visits_and_page_views(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'data' => [
+                    'viewer' => [
+                        'accounts' => [
+                            [
+                                'totals' => [
+                                    [
+                                        'count' => 12,
+                                        'sum' => ['visits' => 1],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->summary();
+
+        $this->assertTrue($result['available']);
+        $this->assertSame(1, $result['visits']);
+        $this->assertSame(12, $result['page_views']);
+
+        Http::assertSent(function ($request) {
+            $query = $request['query'] ?? '';
+
+            return $request->url() ===
+                    'https://api.cloudflare.com/client/v4/graphql'
+                && $request->hasHeader(
+                    'Authorization',
+                    'Bearer fake-test-token'
+                )
+                && str_contains(
+                    $query,
+                    str_repeat('a', 32)
+                )
+                && str_contains(
+                    $query,
+                    str_repeat('b', 32)
+                );
+        });
+    }
+
+    public function test_it_handles_cloudflare_errors(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' =>
+                Http::response([
+                    'errors' => [
+                        ['message' => 'Temporary API error'],
+                    ],
+                ], 200),
+        ]);
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->summary();
+
+        $this->assertFalse($result['available']);
+    }
+
+    public function test_it_caches_successful_statistics(): void
+    {
+        Http::fake([
+            'api.cloudflare.com/*' => Http::response([
+                'data' => [
+                    'viewer' => [
+                        'accounts' => [
+                            [
+                                'totals' => [
+                                    [
+                                        'count' => 12,
+                                        'sum' => ['visits' => 1],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $service = app(CloudflareAnalyticsService::class);
+
+        $first = $service->summary();
+        $second = $service->summary();
+
+        $this->assertSame($first, $second);
+        Http::assertSentCount(1);
+    }
+
+    public function test_missing_credentials_prevent_api_requests(): void
+    {
+        config()->set(
+            'services.cloudflare_analytics.api_token',
+            null
+        );
+
+        Http::fake();
+
+        $result = app(CloudflareAnalyticsService::class)
+            ->summary();
+
+        $this->assertFalse($result['available']);
+        Http::assertNothingSent();
+    }
+}

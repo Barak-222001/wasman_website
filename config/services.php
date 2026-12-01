@@ -41,4 +41,12 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    'cloudflare_analytics' => [
+        'api_token' => env('CLOUDFLARE_ANALYTICS_API_TOKEN'),
+        'account_id' => env('CLOUDFLARE_ANALYTICS_ACCOUNT_ID'),
+        'site_tag' => env('CLOUDFLARE_ANALYTICS_SITE_TAG'),
+        'endpoint' => 'https://api.cloudflare.com/client/v4/graphql',
+    ],
+
+
 ];
