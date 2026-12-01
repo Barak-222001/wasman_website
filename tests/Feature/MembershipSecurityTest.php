@@ -146,4 +146,46 @@ public function test_valid_turnstile_token_reaches_application_validation(): voi
 }
 
 
+
+
+public function test_membership_suspension_remains_active_in_production(): void
+{
+    config()->set('wasman_security.test_membership_enabled', true);
+
+    // Save the original testing environment.
+    $originalEnvironment = app()->environment();
+
+    // Disable CSRF middleware for this simulated production test.
+    // Other middleware remains enabled.
+    $this->withoutMiddleware(
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class
+    );
+
+    try {
+        // Simulate the production environment.
+        app()->detectEnvironment(fn () => 'production');
+
+        $response = $this->post(
+            route('membership.store'),
+            [
+                'full_name' => 'Security Test Applicant',
+                'email' => 'security-test@example.com',
+            ]
+        );
+
+        $response->assertStatus(503);
+
+        $response->assertJson([
+            'message' => 'Membership applications are temporarily suspended for maintenance.',
+        ]);
+
+    } finally {
+        // Restore the original testing environment.
+        app()->detectEnvironment(
+            fn () => $originalEnvironment
+        );
+    }
+}
+
+
 }
