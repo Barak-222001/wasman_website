@@ -125,9 +125,16 @@ Route::post('/intern', [InternController::class, 'store'])
 
 Route::middleware(['auth', 'wasman.admin'])->group(function () {
     // WASMaN Website Analytics â€” administrators only
-Route::get('/admin/analytics', function () {
-    return view('admin.analytics');
-})->name('admin.analytics');
+
+    // WASMaN Website Analytics — administrators only
+    Route::get('/admin/analytics', function (
+        \App\Services\CloudflareAnalyticsService $analyticsService
+    ) {
+        return view('admin.analytics', [
+            'analytics' => $analyticsService->summary(),
+        ]);
+    })->name('admin.analytics');
+
 
 
 // WASMaN Knowledge Bites publishing: authenticated administrators only.
