@@ -85,4 +85,33 @@ class AdminLoginSecurityTest extends TestCase
 
         RateLimiter::clear($key);
     }
+
+
+public function test_login_requires_administrator_status(): void
+{
+    $email = 'non-admin-test@example.com';
+    $key = $this->throttleKey($email);
+
+    RateLimiter::clear($key);
+
+    // Verify that the login controller requires is_admin = 1.
+    Auth::shouldReceive('attempt')
+        ->once()
+        ->with(\Mockery::on(function ($credentials) use ($email) {
+            return $credentials['email'] === $email
+                && $credentials['password'] === 'test-password'
+                && ($credentials['is_admin'] ?? null) === 1;
+        }))
+        ->andReturn(false);
+
+    $response = $this->post('/login', [
+        'email' => $email,
+        'password' => 'test-password',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+
+    RateLimiter::clear($key);
+}
+
 }

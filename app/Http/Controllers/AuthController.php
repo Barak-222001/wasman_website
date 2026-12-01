@@ -39,7 +39,10 @@ class AuthController extends Controller
 
         $credentials['email'] = $email;
 
-        if (Auth::attempt($credentials)) {
+// Only WASMaN administrators may log in here.
+$credentials['is_admin'] = 1;
+
+if (Auth::attempt($credentials)) {
             // Reset failed attempts after successful login.
             RateLimiter::clear($throttleKey);
 
