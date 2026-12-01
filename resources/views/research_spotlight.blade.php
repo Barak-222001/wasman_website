@@ -229,5 +229,6 @@
 
 </main>
 
+    @include('components.web-analytics')
 </body>
 </html>

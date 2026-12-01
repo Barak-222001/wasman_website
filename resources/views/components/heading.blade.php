@@ -158,7 +158,7 @@
 
 
      <!-- FROZEN --><!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN -->
-                    <!-- <a href="/ongoing_projects">
+                    <a href="/ongoing_projects">
 
                         <div class="wasman-dropdown-icon">
                             <i class="fas fa-spinner"></i>
@@ -169,10 +169,10 @@
                             <small>Current initiatives</small>
                         </div>
 
-                    </a> -->
+                    </a>
 
 
-                    <!-- <a href="/completed_projects">
+                    <a href="/completed_projects">
 
                         <div class="wasman-dropdown-icon">
                             <i class="fas fa-circle-check"></i>
@@ -183,10 +183,10 @@
                             <small>Our achievements</small>
                         </div>
 
-                    </a> -->
+                    </a> 
 
 
-                    <!-- <a href="/publications">
+                    <a href="/publications">
 
                         <div class="wasman-dropdown-icon">
                             <i class="fas fa-book-open"></i>
@@ -197,7 +197,7 @@
                             <small>Research and knowledge</small>
                         </div>
 
-                    </a> -->
+                    </a> 
 
                 </div>
 
