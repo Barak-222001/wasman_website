@@ -89,6 +89,16 @@
     <span>Overview</span>
 </a>
 
+
+<a href="{{ route('admin.analytics') }}"
+   class="sidebar-link {{ request()->routeIs('admin.analytics') ? 'active' : '' }}">
+    <span class="nav-icon">
+        <i class="fa-solid fa-chart-column"></i>
+    </span>
+    <span>Website Analytics</span>
+</a>
+
+
 {{-- APPLICATIONS & MEMBERSHIP --}}
 <div class="sidebar-section-label">APPLICATIONS & MEMBERSHIP</div>
 

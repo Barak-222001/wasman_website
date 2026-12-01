@@ -123,7 +123,14 @@ Route::post('/intern', [InternController::class, 'store'])
     ->middleware('throttle:3,60');
 
 
-Route::middleware(['auth', 'wasman.admin'])->group(function () {    // WASMaN Knowledge Bites publishing: authenticated administrators only.
+Route::middleware(['auth', 'wasman.admin'])->group(function () {
+    // WASMaN Website Analytics â€” administrators only
+Route::get('/admin/analytics', function () {
+    return view('admin.analytics');
+})->name('admin.analytics');
+
+
+// WASMaN Knowledge Bites publishing: authenticated administrators only.
     Route::get('/admin/knowledge-bites', [KnowledgeBitePublishingController::class, 'adminIndex'])->name('admin.knowledge-bites.index');
     Route::post('/admin/knowledge-bites', [KnowledgeBitePublishingController::class, 'store'])->name('admin.knowledge-bites.store');
     Route::patch('/admin/knowledge-bites/{bite}/status', [KnowledgeBitePublishingController::class, 'setStatus'])->name('admin.knowledge-bites.status');
