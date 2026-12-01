@@ -1118,6 +1118,7 @@
      <script src="{{ asset('created_js/carousel.js') }}"></script>
      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
+    @include('components.web-analytics')
     </body>
    
 

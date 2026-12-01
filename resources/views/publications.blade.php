@@ -841,5 +841,6 @@
 <script src="{{ asset('created_js/carousel.js') }}"></script>
 
 @include('partials.wasman_publications_feed')
+    @include('components.web-analytics')
 </body>
 </html>

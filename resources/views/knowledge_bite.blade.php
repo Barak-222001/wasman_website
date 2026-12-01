@@ -729,5 +729,6 @@ $knowledgeCategories = [
 <script src="{{ asset('created_js/animation.js') }}"></script>
 
 
+    @include('components.web-analytics')
 </body>
 </html>

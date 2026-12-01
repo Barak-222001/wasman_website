@@ -614,5 +614,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+    @include('components.web-analytics')
 </body>
 </html>

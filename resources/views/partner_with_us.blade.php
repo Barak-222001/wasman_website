@@ -1218,6 +1218,7 @@
     <span>Donate</span>
 </a> -->
 
+    @include('components.web-analytics')
 </body>
    
 

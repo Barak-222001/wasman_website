@@ -144,5 +144,6 @@ document.querySelectorAll('.copy-button').forEach(function(button){
     });
 });
 </script>
+    @include('components.web-analytics')
 </body>
 </html>

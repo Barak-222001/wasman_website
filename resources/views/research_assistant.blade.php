@@ -2048,6 +2048,7 @@
 </script>
 @endif
 
+    @include('components.web-analytics')
 </body>
 
 </html>

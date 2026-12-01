@@ -869,5 +869,6 @@
 <script src="{{ asset('created_js/swiper-bundle.min.js') }}"></script>
 <script src="{{ asset('created_js/carousel.js') }}"></script>
 
+    @include('components.web-analytics')
 </body>
 </html>

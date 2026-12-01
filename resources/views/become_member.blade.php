@@ -956,6 +956,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 
+    @include('components.web-analytics')
 </body>
 
 
