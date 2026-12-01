@@ -936,6 +936,23 @@
     <p style="color: red;">{{ $message }}</p>
     @enderror
 
+
+        {{-- Cloudflare Turnstile security verification --}}
+        <div class="intern-turnstile" style="margin: 20px 0;">
+            <div
+                class="cf-turnstile"
+                data-sitekey="{{ config('services.turnstile.site_key') }}"
+                data-theme="light">
+            </div>
+
+            @error('cf-turnstile-response')
+                <p style="color: #b91c1c; margin-top: 8px;">
+                    {{ $message }}
+                </p>
+            @enderror
+        </div>
+
+
             </div>
 
                 <button type="submit" class="application-submit">
@@ -1099,6 +1116,8 @@
      <script src="{{ asset('created_js/list_hover_background.js') }}"></script>
      <script src="{{ asset('created_js/swiper-bundle.min.js') }}"></script>
      <script src="{{ asset('created_js/carousel.js') }}"></script>
+     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
     </body>
    
 
