@@ -9,12 +9,12 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800|playfair-display:500,600,700" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> 
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
         <link rel="stylesheet" href="{{ asset('css/swiper-bundle.min.css') }}">
         <link rel="stylesheet" href="css/style.css">
         <link rel="stylesheet" href="{{ asset('css/become_member.css') }}">
 
-            
+
     </head>
 
     <body>
@@ -535,10 +535,63 @@
                         </select>
                     </div>
 
-                    <div class="membership-field">
-                        <label for="phone">Phone Number <span>*</span></label>
-                        <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="+233..." required>
-                    </div>
+
+<div class="membership-field">
+    <label for="phone_country">
+        Country / Dialling Code <span>*</span>
+    </label>
+
+    <select id="phone_country" name="phone_country" required>
+        <option value="">Select country</option>
+
+        @foreach ([
+            'GH' => '🇬🇭 Ghana (+233)',
+            'NG' => '🇳🇬 Nigeria (+234)',
+            'GM' => '🇬🇲 Gambia (+220)',
+            'LR' => '🇱🇷 Liberia (+231)',
+            'SL' => '🇸🇱 Sierra Leone (+232)',
+            'CI' => '🇨🇮 Côte d’Ivoire (+225)',
+            'SN' => '🇸🇳 Senegal (+221)',
+            'KE' => '🇰🇪 Kenya (+254)',
+            'ZA' => '🇿🇦 South Africa (+27)',
+            'GB' => '🇬🇧 United Kingdom (+44)',
+            'US' => '🇺🇸 United States (+1)',
+            'CA' => '🇨🇦 Canada (+1)',
+            'DE' => '🇩🇪 Germany (+49)',
+        ] as $code => $label)
+            <option value="{{ $code }}"
+                @selected(old('phone_country', 'GH') === $code)>
+                {{ $label }}
+            </option>
+        @endforeach
+    </select>
+
+    @error('phone_country')
+        <p style="color:#b91c1c;">{{ $message }}</p>
+    @enderror
+</div>
+
+<div class="membership-field">
+    <label for="phone">
+        Phone Number <span>*</span>
+    </label>
+
+    <input
+        type="tel"
+        id="phone"
+        name="phone"
+        value="{{ old('phone') }}"
+        placeholder="0241234567 or +233241234567"
+        autocomplete="tel"
+        maxlength="30"
+        required
+    >
+
+    @error('phone')
+        <p style="color:#b91c1c;">{{ $message }}</p>
+    @enderror
+</div>
+
 
                     <div class="membership-field">
                         <label for="email">Email Address <span>*</span></label>
@@ -677,6 +730,20 @@
                     </span>
                 </label>
 
+		<div class="membership-turnstile" style="margin: 20px 0;">
+    <div
+        class="cf-turnstile"
+        data-sitekey="{{ config('services.turnstile.site_key') }}"
+        data-theme="light">
+    </div>
+
+    @error('cf-turnstile-response')
+        <p style="color: #b91c1c; margin-top: 8px;">
+            {{ $message }}
+        </p>
+    @enderror
+</div>
+
                 <button type="submit" class="membership-submit-btn">
                     Submit Membership Application
                     <i class="fa-solid fa-arrow-right"></i>
@@ -726,7 +793,7 @@
     </div>
 
 </section>
-      
+
 
 <footer class="membership-premium-footer">
 
@@ -847,7 +914,7 @@
      <script src="{{ asset('created_js/list_hover_background.js') }}"></script>
      <script src="{{ asset('created_js/swiper-bundle.min.js') }}"></script>
      <script src="{{ asset('created_js/carousel.js') }}"></script>
-    
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const membershipOptions = document.querySelectorAll('input[name="membership_type"]');
@@ -886,8 +953,11 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+
 </body>
-   
+
 
 </html>
 

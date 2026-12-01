@@ -473,6 +473,7 @@ Route::view(
 )->name('what-we-do.collaboration');
 
 Route::post('/become_member', [MembershipController::class, 'store'])
+    ->middleware('throttle:3,60')
     ->name('membership.store');
 
     // donate
