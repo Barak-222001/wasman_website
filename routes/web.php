@@ -119,7 +119,9 @@ Route::get(
 
 
 Route::get('/intern', [InternController::class, 'create']);
-Route::post('/intern', [InternController::class, 'store']);
+Route::post('/intern', [InternController::class, 'store'])
+    ->middleware('throttle:3,60');
+
 
 Route::middleware(['auth', 'wasman.admin'])->group(function () {    // WASMaN Knowledge Bites publishing: authenticated administrators only.
     Route::get('/admin/knowledge-bites', [KnowledgeBitePublishingController::class, 'adminIndex'])->name('admin.knowledge-bites.index');
