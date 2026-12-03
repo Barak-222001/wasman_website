@@ -1,0 +1,62 @@
+/* WASMaN Carousel: single consistent geometry for originals and Swiper's loop copies. */
+.hero-banner .hero-swiper { width: 100% !important; max-width: 100% !important; overflow: hidden !important; background: #063247; }
+.hero-banner .hero-swiper .swiper-wrapper { display: flex !important; flex-wrap: nowrap !important; height: 100% !important; align-items: stretch !important; }
+/* Never force 100% minimum width: Swiper writes the pixel width inline. */
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide {
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    position: relative !important;
+    background: #063247 !important;
+}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide picture {display:block !important; width:100% !important; height:100% !important; background:#063247 !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide picture img {
+    width:100% !important;height:100% !important;display:block !important;
+    max-width:none !important;max-height:none !important;
+    object-fit:cover !important;object-position:center !important;
+    opacity:1 !important; filter:none !important;
+}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.is-logo-card,
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.is-logo-card picture {background:#fff !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.is-logo-card img {object-fit:contain !important;background:#fff !important;}
+/* Reset positional special treatments: clones have the same appearance as originals. */
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide::before,
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide::after {content:none !important;display:none !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.has-overlay-left::after,
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.has-overlay-right::after {content:none !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide .hero-slide-overlay {
+    position:absolute;z-index:5; max-width:590px;
+    color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.8);
+}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.has-overlay-left picture::after,
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.has-overlay-right picture::after {display:none !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) {isolation:isolate;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) > picture::before {
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(90deg,rgba(3,39,56,.82),rgba(3,39,56,.12));
+}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.has-overlay-right > picture::before {
+    background:linear-gradient(270deg,rgba(3,39,56,.82),rgba(3,39,56,.12));
+}
+.wasman-hero-card-link {display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;background:#18a7b5;color:#fff;font-weight:750;text-decoration:none;}
+.wasman-hero-card-link:hover{background:#087f9c;color:#fff;}
+.hero-banner .swiper-button-next,.hero-banner .swiper-button-prev{z-index:12;cursor:pointer;}
+@media(max-width:650px){
+ .hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) > picture::before {background:linear-gradient(0deg,rgba(3,39,56,.9),rgba(3,39,56,.05));}
+}
+@media(prefers-reduced-motion:reduce){.hero-banner .hero-swiper .swiper-wrapper{transition-duration:0ms !important;}}
+
+/* Beat legacy :first-child and :nth-child rules even when Swiper reorders DOM nodes. */
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card),
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) picture,
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) picture img {
+    background: #063247 !important;
+}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide:not(.is-logo-card) picture img {object-fit:cover !important;}
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide.is-logo-card picture img {object-fit:contain !important;background:#fff !important;}
+/* Restore Swiper's full-width slide regardless of legacy size overrides. */
+.hero-banner .hero-swiper .swiper-wrapper > .swiper-slide {width:100% !important;}

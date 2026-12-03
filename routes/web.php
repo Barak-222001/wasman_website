@@ -124,6 +124,15 @@ Route::post('/intern', [InternController::class, 'store'])
 
 
 Route::middleware(['auth', 'wasman.admin'])->group(function () {
+    // Homepage Carousel — administrator-only create, edit, reorder, publish, delete.
+    Route::get('/admin/homepage-carousel', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'index'])->name('admin.carousel.index');
+    Route::post('/admin/homepage-carousel', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'store'])->name('admin.carousel.store');
+    Route::put('/admin/homepage-carousel/{card}', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'update'])->name('admin.carousel.update');
+    Route::patch('/admin/homepage-carousel/{card}/move', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'move'])->name('admin.carousel.move');
+    Route::delete('/admin/homepage-carousel/{card}', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'destroy'])->name('admin.carousel.destroy');
+    Route::post('/admin/homepage-carousel/{card}/restore-default', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'restoreDefault'])->name('admin.carousel.restore-default');
+    Route::post('/admin/homepage-carousel/{card}/restore-version/{version}', [\App\Http\Controllers\Admin\HomepageCarouselController::class, 'restoreVersion'])->name('admin.carousel.restore-version');
+
     // WASMaN Website Analytics Ã¢â‚¬â€ administrators only
 
     // WASMaN Website Analytics â€” administrators only
@@ -594,3 +603,7 @@ Route::get('/webinars', [\App\Http\Controllers\WebinarController::class, 'index'
 Route::get('/webinars/{webinar:slug}', [\App\Http\Controllers\WebinarController::class, 'show'])->name('webinars.show');
 Route::get('/webinars/{webinar:slug}/flyer', [\App\Http\Controllers\WebinarController::class, 'flyer'])->name('webinars.flyer');
 Route::get('/webinars/{webinar:slug}/recording', [\App\Http\Controllers\WebinarController::class, 'recording'])->name('webinars.recording');
+
+// Public image proxy. Uses private Laravel Cloud storage without public bucket ACLs.
+Route::get('/homepage-carousel/{card}/image/{kind}', [\App\Http\Controllers\HomepageCarouselImageController::class, 'show'])
+    ->whereIn('kind', ['desktop', 'mobile'])->name('homepage-carousel.image');
