@@ -33,6 +33,7 @@
     </noscript>
 
     <link rel="stylesheet" href="{{ versioned_asset('css/welcome.css') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('css/carousel-management.css') }}">
     <link rel="preload" href="{{ versioned_asset('css/swiper-bundle.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="{{ versioned_asset('css/swiper-bundle.min.css') }}"></noscript>
 
@@ -49,56 +50,72 @@
      MAIN HERO — PRESERVED
 ========================================================= --}}
 
-<section class="hero-banner">
-   
-
-        <div class="swiper mySwiper hero-swiper">
-
-            <div class="swiper-wrapper">
-            
-            <div class="swiper-slide hero-slide knowledge-card knowledge-card-light">
+@php
+    // The guard keeps existing SQLite tests and pre-migration environments functional.
+    $wasmanCarouselCards = \Illuminate\Support\Facades\Schema::hasTable('homepage_carousel_cards')
+        ? \App\Models\HomepageCarouselCard::query()->where('is_active', true)->orderBy('display_order')->orderBy('id')->get()
+        : null;
+@endphp
+<section class="hero-banner" aria-label="WASMaN homepage carousel">
+    @if($wasmanCarouselCards !== null && $wasmanCarouselCards->isNotEmpty())
+    <div class="swiper mySwiper hero-swiper" aria-roledescription="carousel">
+        <div class="swiper-wrapper">
+            @foreach($wasmanCarouselCards as $card)
+            <div class="swiper-slide hero-slide knowledge-card {{ $card->is_logo_card ? 'is-logo-card knowledge-card-light' : 'knowledge-card-soft' }} {{ $card->overlay_position === 'right' ? 'has-overlay-right' : 'has-overlay-left' }}" data-card-id="{{ $card->id }}">
+                @php
+                    $cardImage = $card->image_path && str_starts_with($card->image_path, 'homepage-carousel/')
+                        ? route('homepage-carousel.image', ['card' => $card, 'kind' => 'desktop'])
+                        : asset($card->image_path);
+                    $cardMobile = $card->mobile_image_path
+                        ? (str_starts_with($card->mobile_image_path, 'homepage-carousel/')
+                            ? route('homepage-carousel.image', ['card' => $card, 'kind' => 'mobile'])
+                            : asset($card->mobile_image_path))
+                        : null;
+                @endphp
                 <picture>
-                    <source media="(max-width: 650px)" srcset="{{ versioned_asset('pics_vids/home_page_banner_mobile.webp') }}" type="image/webp">
-                    <img src="{{ versioned_asset('pics_vids/home_page_banner.webp') }}" alt="WASMaN — Women in Aquatic Science and Management Network" class="wasman-logo" fetchpriority="high" decoding="async" width="1400" height="788">
+                    @if($cardMobile)
+                    <source media="(max-width: 650px)" srcset="{{ $cardMobile }}">
+                    @endif
+                    <img src="{{ $cardImage }}" alt="{{ $card->image_alt ?: $card->title ?: 'WASMaN banner' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async" @if($loop->first) fetchpriority="high" @endif width="1400" height="788">
                 </picture>
-            </div>
-
-            <div class="swiper-slide hero-slide knowledge-card knowledge-card-light">
-                <picture>
-                    <source media="(max-width: 650px)" srcset="{{ versioned_asset('pics_vids/what_we_do/sea.png') }}" type="image/webp">
-                    <img src="{{ versioned_asset('pics_vids/what_we_do/sea.png') }}" alt="Women advancing aquatic science through research, learning and professional development" class="wasman-logo" loading="lazy" decoding="async" width="1400" height="788">
-                </picture>
-                <div class="hero-slide-overlay hero-slide-overlay-left">
-                    <span class="hero-slide-kicker">RESEARCH &amp; CAPACITY DEVELOPMENT</span>
-                    <h2>Advancing Women in Aquatic Science</h2>
-                    <p>Strengthening research, professional development and mentoring so women can grow, lead and contribute to sustainable aquatic resource management.</p>
+                @if(!$card->is_logo_card && ($card->title || $card->description || $card->kicker))
+                <div class="hero-slide-overlay {{ $card->overlay_position === 'right' ? 'hero-slide-overlay-right' : 'hero-slide-overlay-left' }}">
+                    @if($card->kicker)<span class="hero-slide-kicker">{{ $card->kicker }}</span>@endif
+                    @if($card->title)<h2>{{ $card->title }}</h2>@endif
+                    @if($card->description)<p>{{ $card->description }}</p>@endif
+                    @if($card->link_url)<a class="wasman-hero-card-link" href="{{ $card->link_url }}" @if($card->link_new_tab) target="_blank" rel="noopener noreferrer" @endif>{{ $card->link_label ?: 'Learn more' }}</a>@endif
                 </div>
+                @endif
             </div>
-
-            <div class="swiper-slide hero-slide knowledge-card knowledge-card-soft">
-                <picture>
-                    <source media="(max-width: 650px)" srcset="{{ versioned_asset('pics_vids/four.jpg') }}" type="image/webp">
-                    <img src="{{ versioned_asset('pics_vids/four.jpg') }}" alt="Women building networks, partnerships and leadership in aquatic science and management" class="wasman-logo" loading="lazy" decoding="async" width="1400" height="788">
-                </picture>
-                <div class="hero-slide-overlay hero-slide-overlay-right">
-                <span class="hero-slide-kicker">ADVOCACY &amp; NETWORKING &amp; PARTNERSHIPS</span>
-                    <h2>Building Visibility, Leadership &amp; Collaboration</h2>
-                    <p>Connecting women, institutions and partners to expand opportunities, strengthen professional networks and advance women’s representation and leadership.</p>
-                </div>
-            </div>
-
-            </div>
-
-            <div class="swiper-button-prev"><</div>
-            <div class="swiper-button-next">></div>
-            <div class="swiper-pagination"></div>
-
+            @endforeach
         </div>
-
-
-
-
-
+        @if($wasmanCarouselCards->count() > 1)
+        <button type="button" class="swiper-button-prev" aria-label="Previous carousel card"></button>
+        <button type="button" class="swiper-button-next" aria-label="Next carousel card"></button>
+        <div class="swiper-pagination"></div>
+        @endif
+    </div>
+    @elseif($wasmanCarouselCards === null)
+    {{-- Safe fallback only until the new database table has been migrated. --}}
+    <div class="swiper mySwiper hero-swiper">
+        <div class="swiper-wrapper">
+            <div class="swiper-slide hero-slide knowledge-card knowledge-card-light is-logo-card">
+                <picture><source media="(max-width:650px)" srcset="{{ versioned_asset('pics_vids/home_page_banner_mobile.webp') }}"><img src="{{ versioned_asset('pics_vids/home_page_banner.webp') }}" alt="WASMaN" width="1400" height="788"></picture>
+            </div>
+            <div class="swiper-slide hero-slide knowledge-card knowledge-card-light has-overlay-left">
+                <picture><img src="{{ versioned_asset('pics_vids/what_we_do/sea.png') }}" alt="Women advancing aquatic science" width="1400" height="788"></picture>
+                <div class="hero-slide-overlay hero-slide-overlay-left"><span class="hero-slide-kicker">RESEARCH &amp; CAPACITY DEVELOPMENT</span><h2>Advancing Women in Aquatic Science</h2><p>Strengthening research, professional development and mentoring so women can grow, lead and contribute to sustainable aquatic resource management.</p></div>
+            </div>
+            <div class="swiper-slide hero-slide knowledge-card knowledge-card-soft has-overlay-right">
+                <picture><img src="{{ versioned_asset('pics_vids/four.jpg') }}" alt="Women building networks and partnerships" width="1400" height="788"></picture>
+                <div class="hero-slide-overlay hero-slide-overlay-right"><span class="hero-slide-kicker">ADVOCACY &amp; NETWORKING &amp; PARTNERSHIPS</span><h2>Building Visibility, Leadership &amp; Collaboration</h2><p>Connecting women, institutions and partners to expand opportunities, strengthen professional networks and advance women’s representation and leadership.</p></div>
+            </div>
+        </div>
+        <button type="button" class="swiper-button-prev" aria-label="Previous carousel card"></button>
+        <button type="button" class="swiper-button-next" aria-label="Next carousel card"></button>
+        <div class="swiper-pagination"></div>
+    </div>
+    @endif
 </section>
 
 {{-- ONE SHARED HOME FEATURE SLOT: featured webinar OR research abstract, never both. --}}

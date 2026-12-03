@@ -172,6 +172,12 @@
     <span>Research Spotlight</span>
 </a>
 
+<a href="{{ route('admin.carousel.index') }}"
+   class="sidebar-link {{ request()->routeIs('admin.carousel.*') ? 'active' : '' }}">
+    <span class="nav-icon"><i class="fa-solid fa-images"></i></span>
+    <span>Homepage Carousel</span>
+</a>
+
 <a href="{{ route('admin.homepage-spotlights.index') }}"
    class="sidebar-link {{ request()->routeIs('admin.homepage-spotlights.*') ? 'active' : '' }}">
     <span class="nav-icon"><i class="fa-solid fa-star"></i></span>

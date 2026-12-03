@@ -1,48 +1,32 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const heroSwiper = document.querySelector(".hero-banner .hero-swiper");
-
-    if (!heroSwiper) {
-        return;
-    }
-
-    new Swiper(heroSwiper, {
+document.addEventListener('DOMContentLoaded', () => {
+    const element = document.querySelector('.hero-banner .hero-swiper');
+    if (!element || typeof Swiper === 'undefined') return;
+    const count = element.querySelectorAll('.swiper-wrapper > .swiper-slide').length;
+    if (count < 2) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const navigation = {
+        nextEl: element.querySelector('.swiper-button-next'),
+        prevEl: element.querySelector('.swiper-button-prev'),
+    };
+    const pager = element.querySelector('.swiper-pagination');
+    new Swiper(element, {
         slidesPerView: 1,
         slidesPerGroup: 1,
         spaceBetween: 0,
         centeredSlides: false,
-        loop: true,
-        loopAdditionalSlides: 1,
-        roundLengths: true,
+        speed: reducedMotion ? 0 : 750,
+        loop: count >= 3,
+        rewind: count === 2,
+        loopAdditionalSlides: count >= 3 ? Math.min(2, count) : 0,
         watchOverflow: true,
-        observer: true,
-        observeParents: true,
+        allowTouchMove: true,
+        grabCursor: true,
+        observer: false,
+        observeParents: false,
         resizeObserver: true,
-
-        autoplay: {
-            delay: 6000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: false,
-        },
-
-        navigation: {
-            nextEl: ".hero-banner .swiper-button-next",
-            prevEl: ".hero-banner .swiper-button-prev",
-        },
-
-        pagination: {
-            el: ".hero-banner .swiper-pagination",
-            clickable: true,
-        },
-
-        on: {
-            init(swiper) {
-                swiper.updateSize();
-                swiper.updateSlides();
-            },
-            resize(swiper) {
-                swiper.updateSize();
-                swiper.updateSlides();
-            },
-        },
+        autoplay: reducedMotion ? false : { delay: 6000, disableOnInteraction: false, pauseOnMouseEnter: true },
+        navigation,
+        pagination: pager ? { el: pager, clickable: true } : undefined,
+        a11y: { enabled: true },
     });
 });
