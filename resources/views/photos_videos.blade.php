@@ -14,7 +14,8 @@
         <link rel="stylesheet" href="{{ asset('css/photos_videos.css') }}">
 
             
-    </head>
+        <link rel="stylesheet" href="{{ asset('css/webinars.css') }}">
+</head>
 
     <body>
 
@@ -512,6 +513,9 @@
 {{-- =========================================================
                     JOURNEY
 ========================================================= --}}
+
+{{-- Automatically includes recordings from published webinars. --}}
+@include('webinars.partials.gallery')
 
 <section class="media-journey">
 
