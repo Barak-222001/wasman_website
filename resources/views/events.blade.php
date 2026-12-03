@@ -15,7 +15,8 @@
         <link rel="stylesheet" href="{{ asset('css/events.css') }}">
 
             
-    </head>
+        <link rel="stylesheet" href="{{ asset('css/webinars.css') }}">
+</head>
 
     <body>
 
@@ -663,6 +664,9 @@
     <!-- =====================================================
                          PAST EVENTS
     ====================================================== -->
+
+    {{-- Webinar listings are managed through /admin/webinars; existing events remain unchanged. --}}
+    @include('webinars.partials.events')
 
     <section class="past-events">
 

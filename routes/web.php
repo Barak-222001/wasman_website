@@ -438,6 +438,12 @@ Route::delete('/admin/research-spotlight/{application}', [ResearchSpotlightContr
     )->name('admin.publications.destroy');
 
 
+    // WEBINAR PUBLISHING — requires both login and WASMaN administrator role.
+    Route::get('/admin/webinars', [\App\Http\Controllers\Admin\WebinarAdminController::class, 'index'])->name('admin.webinars.index');
+    Route::post('/admin/webinars', [\App\Http\Controllers\Admin\WebinarAdminController::class, 'store'])->name('admin.webinars.store');
+    Route::patch('/admin/webinars/{webinar}', [\App\Http\Controllers\Admin\WebinarAdminController::class, 'update'])->name('admin.webinars.update');
+    Route::delete('/admin/webinars/{webinar}', [\App\Http\Controllers\Admin\WebinarAdminController::class, 'destroy'])->name('admin.webinars.destroy');
+
 });
 
 // INTERN
@@ -581,3 +587,10 @@ Route::get(
 
 // WASMaN additional publishing modules
 require __DIR__.'/wasman_publishing.php';
+
+
+// WASMaN WEBINARS — published pages and private file delivery.
+Route::get('/webinars', [\App\Http\Controllers\WebinarController::class, 'index'])->name('webinars.index');
+Route::get('/webinars/{webinar:slug}', [\App\Http\Controllers\WebinarController::class, 'show'])->name('webinars.show');
+Route::get('/webinars/{webinar:slug}/flyer', [\App\Http\Controllers\WebinarController::class, 'flyer'])->name('webinars.flyer');
+Route::get('/webinars/{webinar:slug}/recording', [\App\Http\Controllers\WebinarController::class, 'recording'])->name('webinars.recording');

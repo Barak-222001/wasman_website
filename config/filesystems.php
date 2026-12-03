@@ -15,6 +15,7 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
     'knowledge_bites_disk' => env('KNOWLEDGE_BITES_DISK', 'public'),
+    'webinars_disk' => env('WEBINARS_DISK', 'public'),
     'homepage_spotlights_disk' => env('HOMEPAGE_SPOTLIGHTS_DISK', 'public'),
 
     /*

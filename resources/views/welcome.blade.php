@@ -36,6 +36,7 @@
     <link rel="preload" href="{{ versioned_asset('css/swiper-bundle.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="{{ versioned_asset('css/swiper-bundle.min.css') }}"></noscript>
 
+    <link rel="stylesheet" href="{{ asset('css/webinars.css') }}">
 </head>
 
 <body>
@@ -100,6 +101,17 @@
 
 </section>
 
+{{-- ONE SHARED HOME FEATURE SLOT: featured webinar OR research abstract, never both. --}}
+@php
+    $wasmanFeaturedWebinar = \App\Models\Webinar::published()
+        ->where('is_featured', true)
+        ->orderByDesc('featured_at')
+        ->orderByDesc('id')
+        ->first();
+@endphp
+@if($wasmanFeaturedWebinar)
+    @include('webinars.partials.homepage')
+@else
 {{-- =========================================================
      FEATURED RESEARCH SPOTLIGHT - PUBLICATION (NOT WEBINAR)
 ========================================================= --}}
@@ -157,6 +169,9 @@
         </div>
     </div>
 </section>
+@endif
+
+
 @endif
 
 {{-- =========================================================

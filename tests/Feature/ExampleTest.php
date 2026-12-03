@@ -37,9 +37,16 @@ class ExampleTest extends TestCase
     }
 
     public function test_the_application_returns_a_successful_response(): void
-    {
-        $response = $this->get('/');
+{
+    // Prepare the webinar table in the temporary test database.
+    $migration = require database_path(
+        'migrations/2026_12_04_000001_create_webinars_table.php'
+    );
 
-        $response->assertStatus(200);
-    }
+    $migration->up();
+
+    $response = $this->get('/');
+
+    $response->assertStatus(200);
+}
 }

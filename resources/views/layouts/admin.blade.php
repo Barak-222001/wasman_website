@@ -154,6 +154,13 @@
         </span>
         <span>{{ $item[0] }}</span>
     </a>
+    @if($key === 'events')
+        <a href="{{ route('admin.webinars.index') }}"
+           class="sidebar-link {{ request()->routeIs('admin.webinars.*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="fa-solid fa-video"></i></span>
+            <span>Webinars</span>
+        </a>
+    @endif
 @endforeach
 
 {{-- RESEARCH & PROJECTS --}}
