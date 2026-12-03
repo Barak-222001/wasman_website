@@ -157,6 +157,7 @@
                     </a>
 
 
+     <!-- FROZEN --><!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN -->
                     <a href="/ongoing_projects">
 
                         <div class="wasman-dropdown-icon">
@@ -216,7 +217,8 @@
                     <i class="fas fa-chevron-down"></i>
                 </button>
 
-                <div class="wasman-dropdown-menu">
+ <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN -->
+                <!-- <div class="wasman-dropdown-menu">
 
                     <a href="/news">
 
@@ -271,7 +273,7 @@
                             <small>Explore our gallery</small>
                         </div>
                     </a>
-                </div>
+                </div> -->
             </div>
 
 
