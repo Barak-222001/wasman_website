@@ -171,6 +171,27 @@ Route::get('/admin/analytics', function (
     Route::get('/admin/knowledge-bites', [KnowledgeBitePublishingController::class, 'adminIndex'])->name('admin.knowledge-bites.index');
     Route::post('/admin/knowledge-bites', [KnowledgeBitePublishingController::class, 'store'])->name('admin.knowledge-bites.store');
     Route::patch('/admin/knowledge-bites/{bite}/status', [KnowledgeBitePublishingController::class, 'setStatus'])->name('admin.knowledge-bites.status');
+
+
+// Knowledge Bites: document editing and category management
+Route::patch('/admin/knowledge-bites/{bite}', [KnowledgeBitePublishingController::class, 'update'])
+    ->name('admin.knowledge-bites.update');
+
+Route::post('/admin/knowledge-bite-categories', [\App\Http\Controllers\KnowledgeBiteCategoryController::class, 'store'])
+    ->name('admin.knowledge-bite-categories.store');
+
+Route::patch('/admin/knowledge-bite-categories/{category}', [\App\Http\Controllers\KnowledgeBiteCategoryController::class, 'update'])
+    ->name('admin.knowledge-bite-categories.update');
+
+Route::delete('/admin/knowledge-bite-categories/{category}', [\App\Http\Controllers\KnowledgeBiteCategoryController::class, 'destroy'])
+    ->name('admin.knowledge-bite-categories.destroy');
+
+// Feature or remove a Knowledge Bite from the top of the public page
+Route::patch('/admin/knowledge-bites/{bite}/featured', [KnowledgeBitePublishingController::class, 'setFeatured'])
+    ->name('admin.knowledge-bites.featured');
+
+
+
     Route::delete('/admin/knowledge-bites/{bite}', [KnowledgeBitePublishingController::class, 'destroy'])->name('admin.knowledge-bites.destroy');
 
 
