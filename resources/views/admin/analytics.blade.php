@@ -232,7 +232,7 @@
     @endif
 
 
-
+<x-admin.audience-insights :period="$period" />
     <div class="analytics-heading">
         <h1>Website Analytics</h1>
         <p>
