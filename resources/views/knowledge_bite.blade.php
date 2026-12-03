@@ -398,7 +398,7 @@ $knowledgeCategories = [
             @endforeach
         </div>
     </section>
-
+@include('knowledge-bites.managed-library')
     {{-- RESOURCE HUB --}}
     <section class="resource-hub" id="resources">
 
