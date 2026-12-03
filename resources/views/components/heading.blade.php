@@ -157,7 +157,6 @@
                     </a>
 
 
-     <!-- FROZEN --><!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN -->
                     <a href="/ongoing_projects">
 
                         <div class="wasman-dropdown-icon">
@@ -183,7 +182,7 @@
                             <small>Our achievements</small>
                         </div>
 
-                    </a> 
+                    </a>
 
 
                     <a href="/publications">
@@ -197,7 +196,7 @@
                             <small>Research and knowledge</small>
                         </div>
 
-                    </a> 
+                    </a>
 
                 </div>
 
@@ -211,14 +210,13 @@
                     type="button"
                     class="wasman-nav-item wasman-dropdown-btn"
                 >
-                   
-               
+
+
                 <span>News & Media</span>
                     <i class="fas fa-chevron-down"></i>
                 </button>
 
- <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN --> <!-- FROZEN -->
-                <!-- <div class="wasman-dropdown-menu">
+                <div class="wasman-dropdown-menu">
 
                     <a href="/news">
 
@@ -272,11 +270,8 @@
                             <strong>Photos & Videos</strong>
                             <small>Explore our gallery</small>
                         </div>
-
                     </a>
-
-                </div> -->
-
+                </div>
             </div>
 
 
