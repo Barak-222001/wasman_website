@@ -18,7 +18,7 @@ class KnowledgeBitePublishingController extends Controller
     public function publicIndex()
     {
         $publishedBites = KnowledgeBite::where('is_published', true)
-            ->orderByDesc('is_featured')->orderByDesc('featured_at')
+
             ->orderByDesc('published_at')->orderByDesc('id')->get();
         $managedCategories = KnowledgeBiteCategory::orderBy('display_order')->orderBy('name')->get();
         return view('knowledge_bite', compact('publishedBites', 'managedCategories'));
