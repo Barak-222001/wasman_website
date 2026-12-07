@@ -213,105 +213,7 @@
     {{-- =========================================================
          PREVIOUS KNOWLEDGE BITES — NEWEST TO OLDEST
     ========================================================== --}}
-    <section class="previous-knowledge-bites" id="previous-bites">
-        <div class="content-container">
-            <div class="section-title previous-bites-heading">
-                <span class="section-label">PREVIOUS KNOWLEDGE BITES</span>
-                <h2>Explore Earlier Knowledge Bites</h2>
-                <p>
-                    Browse previous publications, ordered from newest to oldest, followed by the existing Knowledge Bites library.
-                </p>
-            </div>
-
-            @php
-                $fisheriesPreviousBites = [
-                    [
-                        'part' => 'Part 4 of 5',
-                        'title' => 'The Fisheries Sector: From Catch to Consumer — Part 4',
-                        'date' => '14 September 2026',
-                        'topic' => 'Transport, Distribution & Marketing',
-                        'slug' => 'cat-fisheries-value-chain-4',
-                        'image' => 'pics_vids/knowledge-bites/fisheries/part-4.webp',
-                        'summary' => 'Part 4 examines the phase that connects fish products to profitable markets, covering transport, distribution, cold-chain services, wholesale, retail and digital fish marketing.'
-                    ],
-                    [
-                        'part' => 'Part 3 of 5',
-                        'title' => 'The Fisheries Sector: From Catch to Consumer — Part 3',
-                        'date' => '7 September 2026',
-                        'topic' => 'Handling, Processing & Packaging',
-                        'slug' => 'cat-fisheries-value-chain-3',
-                        'image' => 'pics_vids/knowledge-bites/fisheries/part-3.webp',
-                        'summary' => 'Part 3 focuses on handling, processing and packaging after harvest, showing how these activities preserve fish quality, improve food safety, reduce losses and create higher-value products.'
-                    ],
-                ];
-            @endphp
-
-            <div class="current-bites-grid">
-                {{-- New admin-uploaded publications (excluding the latest) appear first. --}}
-                @foreach($publishedBites->skip(1) as $bite)
-                    <article class="current-bite-card">
-                        <div class="current-bite-photo"><img src="{{ route('knowledge-bites.published.cover', $bite) }}" alt="{{ $bite->title }}" loading="lazy"></div>
-                        <div class="current-bite-body">
-                            <span class="current-bite-category">{{ $bite->category ?: 'WASMaN Knowledge Bite' }}</span>
-                            <h3>{{ $bite->title }}</h3>
-                            <div class="current-bite-date"><i class="fa-regular fa-calendar"></i> {{ $bite->published_at->format('j F Y') }}</div>
-                            <p>{{ $bite->description }}</p>
-                            <div class="current-bite-actions">
-                                <a class="bite-read-button" href="{{ route('knowledge-bites.published.read', $bite) }}" target="_blank" rel="noopener"><i class="fa-regular fa-eye"></i> Read Knowledge Bite</a>
-                                <a class="bite-download-button" href="{{ route('knowledge-bites.published.download', $bite) }}"><i class="fa-solid fa-download"></i> Download PDF</a>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
-                {{-- The previous manually featured Part 5 moves into the archive when the first upload goes live. --}}
-                @if($publishedBites->isNotEmpty())
-                <article class="current-bite-card">
-                    <div class="current-bite-photo"><img src="{{ asset('pics_vids/knowledge-bites/fisheries/part-5.webp') }}" alt="Fisheries Value Chain Part 5" loading="lazy"></div>
-                    <div class="current-bite-body">
-                        <span class="current-bite-category">Fisheries &amp; Aquaculture · Part 5 of 5</span>
-                        <h3>The Fisheries Sector: From Catch to Consumer — Part 5</h3>
-                        <div class="current-bite-date"><i class="fa-regular fa-calendar"></i> 21 September 2026</div>
-                        <p>The final part of the series explores responsible fish consumption and the safe recovery of fish by-products, highlighting circular fisheries opportunities.</p>
-                        <div class="current-bite-actions">
-                            <a class="bite-read-button" href="{{ route('knowledge-bites.read', 'cat-fisheries-value-chain-5') }}" target="_blank" rel="noopener">Read Knowledge Bite</a>
-                            <a class="bite-download-button" href="{{ route('knowledge-bites.download', 'cat-fisheries-value-chain-5') }}">Download PDF</a>
-                        </div>
-                    </div>
-                </article>
-                @endif
-
-                @foreach($fisheriesPreviousBites as $bite)
-                    <article class="current-bite-card">
-                        <div class="current-bite-photo">
-                            <img src="{{ asset($bite['image']) }}"
-                                 alt="{{ $bite['title'] }}" loading="lazy">
-                        </div>
-                        <div class="current-bite-body">
-                            <span class="current-bite-category">Fisheries &amp; Aquaculture · {{ $bite['part'] }}</span>
-                            <h3>{{ $bite['title'] }}</h3>
-                            <div class="current-bite-date">
-                                <i class="fa-regular fa-calendar"></i> {{ $bite['date'] }}
-                            </div>
-                            <p>{{ $bite['summary'] }}</p>
-                            <div class="current-bite-actions">
-                                <a class="bite-read-button"
-                                   href="{{ route('knowledge-bites.read', $bite['slug']) }}"
-                                   target="_blank" rel="noopener">
-                                    <i class="fa-regular fa-eye"></i> Read Knowledge Bite
-                                </a>
-                                <a class="bite-download-button"
-                                   href="{{ route('knowledge-bites.download', $bite['slug']) }}">
-                                    <i class="fa-solid fa-download"></i> Download PDF
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-
+    @include('knowledge-bites.previous-five')
     {{-- KNOWLEDGE CATEGORIES --}}
     <section class="knowledge-categories" id="browse-knowledge">
         <div class="content-container">
@@ -396,9 +298,10 @@ $knowledgeCategories = [
                     </div>
                 </section>
             @endforeach
-        </div>
+                        @include('knowledge-bites.archived-library')
+</div>
     </section>
-@include('knowledge-bites.managed-library')
+
     {{-- RESOURCE HUB --}}
     <section class="resource-hub" id="resources">
 
