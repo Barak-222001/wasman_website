@@ -214,6 +214,14 @@
          PREVIOUS KNOWLEDGE BITES — NEWEST TO OLDEST
     ========================================================== --}}
     @include('knowledge-bites.previous-five')
+    {{-- Map published uploads to the five existing knowledge-area slugs.
+         These uploads are also eligible for Latest and Previous highlights. --}}
+    @php
+        $uploadedBitesBySlug = $publishedBites->groupBy(function ($bite) {
+            return \Illuminate\Support\Str::slug(trim((string) ($bite->category ?? '')));
+        });
+    @endphp
+
     {{-- KNOWLEDGE CATEGORIES --}}
     <section class="knowledge-categories" id="browse-knowledge">
         <div class="content-container">
@@ -223,11 +231,11 @@
                 <p>Select a category to jump directly to its resources, where every document can be read online or downloaded.</p>
             </div>
             <div class="knowledge-category-grid">
-                <a href="#aquatic-conservation"><div class="category-icon"><i class="fa-solid fa-seedling"></i></div><strong>Aquatic Conservation</strong><small>5 knowledge bites</small></a>
-                <a href="#ocean-governance"><div class="category-icon"><i class="fa-solid fa-scale-balanced"></i></div><strong>Ocean Governance</strong><small>2 knowledge bites</small></a>
-                <a href="#blue-economy"><div class="category-icon"><i class="fa-solid fa-anchor"></i></div><strong>Blue Economy</strong><small>3 knowledge bites</small></a>
-                <a href="#climate-change"><div class="category-icon"><i class="fa-solid fa-cloud-sun"></i></div><strong>Climate Change</strong><small>2 knowledge bites</small></a>
-                <a href="#fisheries-aquaculture"><div class="category-icon"><i class="fa-solid fa-fish-fins"></i></div><strong>Fisheries &amp; Aquaculture</strong><small>7 knowledge bites</small></a>
+                <a href="#aquatic-conservation"><div class="category-icon"><i class="fa-solid fa-seedling"></i></div><strong>Aquatic Conservation</strong><small>{{ 5 + $uploadedBitesBySlug->get('aquatic-conservation', collect())->count() }} knowledge bites</small></a>
+                <a href="#ocean-governance"><div class="category-icon"><i class="fa-solid fa-scale-balanced"></i></div><strong>Ocean Governance</strong><small>{{ 2 + $uploadedBitesBySlug->get('ocean-governance', collect())->count() }} knowledge bites</small></a>
+                <a href="#blue-economy"><div class="category-icon"><i class="fa-solid fa-anchor"></i></div><strong>Blue Economy</strong><small>{{ 3 + $uploadedBitesBySlug->get('blue-economy', collect())->count() }} knowledge bites</small></a>
+                <a href="#climate-change"><div class="category-icon"><i class="fa-solid fa-cloud-sun"></i></div><strong>Climate Change</strong><small>{{ 2 + $uploadedBitesBySlug->get('climate-change', collect())->count() }} knowledge bites</small></a>
+                <a href="#fisheries-aquaculture"><div class="category-icon"><i class="fa-solid fa-fish-fins"></i></div><strong>Fisheries &amp; Aquaculture</strong><small>{{ 7 + $uploadedBitesBySlug->get('fisheries-aquaculture', collect())->count() }} knowledge bites</small></a>
             </div>
         </div>
     </section>
@@ -276,11 +284,11 @@ $knowledgeCategories = [
 @endphp
 
             @foreach($knowledgeCategories as $slug => $category)
-                @php $folder = $category['folder'] ?? $category['title']; @endphp
+                @php $uploadedDocuments = $uploadedBitesBySlug->get($slug, collect()); @endphp
                 <section class="kb-category-section" id="{{ $slug }}">
                     <div class="kb-category-heading">
                         <div class="kb-category-heading-icon"><i class="fa-solid {{ $category['icon'] }}"></i></div>
-                        <div><span>KNOWLEDGE AREA</span><h3>{{ $category['title'] }}</h3><p>{{ count($category['files']) }} resources available</p></div>
+                        <div><span>KNOWLEDGE AREA</span><h3>{{ $category['title'] }}</h3><p>{{ count($category['files']) + $uploadedDocuments->count() }} resources available</p></div>
                         <a href="#browse-knowledge">Back to categories <i class="fa-solid fa-arrow-up"></i></a>
                     </div>
                     <div class="kb-document-grid">
@@ -295,10 +303,11 @@ $knowledgeCategories = [
                                 </div>
                             </article>
                         @endforeach
+                        {{-- Append uploaded publications INSIDE this existing category grid. --}}
+                        @include('knowledge-bites.archived-library', ['documents' => $uploadedDocuments])
                     </div>
                 </section>
             @endforeach
-                        @include('knowledge-bites.archived-library')
 </div>
     </section>
 
